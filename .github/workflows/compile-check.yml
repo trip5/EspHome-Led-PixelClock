@@ -1,8 +1,8 @@
 name: Compile check
 
-# Compiles both YAMLs against a chosen ESPHome (latest by default) on pushes to main, on pull
-# requests, and weekly. A failed run opens a GitHub issue, or comments on the open one, which is what
-# sends the notification email. Nothing is released or flashed from here.
+# Compiles every root-level configuration against a chosen ESPHome (latest by default) on pushes to
+# main, on pull requests, and weekly. A failed run opens a GitHub issue, or comments on the open one,
+# which is what sends the notification email. Nothing is released or flashed from here.
 #
 # posix_tz is not in this repository: it is a git source in the YAMLs, so what gets compiled is the
 # published component and not a copy that can drift. The matrix fonts are not in this repository
@@ -44,16 +44,38 @@ env:
   FONTS_REPO: https://github.com/trip5/Matrix-Fonts
 
 jobs:
+  discover:
+    name: Discover configurations
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      yamls: ${{ steps.list.outputs.yamls }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: List root-level configurations
+        id: list
+        run: |
+          # Every firmware configuration is named *Clock*.yaml, so that is the inclusion rule:
+          # secrets.yaml, template.yaml (a Home Assistant package) and anything else at the root are
+          # skipped with no exclusion list to maintain.
+          YAMLS=$(ls -1 *Clock*.yaml 2>/dev/null | sed 's/\.yaml$//' \
+            | python -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
+          if [ -z "${YAMLS}" ] || [ "${YAMLS}" = "[]" ]; then
+            echo "::error ::No *Clock*.yaml files found at the repository root."
+            exit 1
+          fi
+          echo "yamls=${YAMLS}" >> "$GITHUB_OUTPUT"
+          echo "Configurations: ${YAMLS}"
+
   compile:
     name: ${{ matrix.yaml }}
+    needs: [ discover ]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        yaml:
-          - EHLPClock
-          - EHLPClock-HA
+        yaml: ${{ fromJSON(needs.discover.outputs.yamls) }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
