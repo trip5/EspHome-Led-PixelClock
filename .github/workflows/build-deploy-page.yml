@@ -7,7 +7,7 @@ on:
     types:
       - completed
   push:
-    branches: [ '**' ]
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -17,6 +17,8 @@ permissions:
 
 jobs:
   build-deploy:
+    # A failed release run must not republish a site whose binaries are stale or missing
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

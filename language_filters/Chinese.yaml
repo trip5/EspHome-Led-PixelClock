@@ -23,8 +23,8 @@ text_sensor:
       - lambda: |-
           // Use the format "%p%I:%M" (PM 1:25) and run filters on it to get 下午1:25
           if (id(hour12_mode).state == 1) {
-            std::time_t tz1time = (id(my_time).now().timestamp);
-            std::tm *tz1time_astm = localtime(&tz1time);
+            std::tm tz1time_tm = id(my_time).now().to_c_tm(); // local time: libc localtime() returns UTC since ESPHome 2026.4
+            std::tm *tz1time_astm = &tz1time_tm;
             char display_tmdt[20];
             strftime(display_tmdt, 20, "%p%I:%M", tz1time_astm);
             std::string tmdt(display_tmdt);
@@ -47,8 +47,8 @@ text_sensor:
     filters:
       - lambda: |-
           // Use the format "%b %d" (May 23) and run filters on it to get 5月23日 or 五月二十三日 or 五月23日
-          std::time_t tz1time = (id(my_time).now().timestamp);
-          std::tm *tz1time_astm = localtime(&tz1time);
+          std::tm tz1time_tm = id(my_time).now().to_c_tm(); // local time: libc localtime() returns UTC since ESPHome 2026.4
+          std::tm *tz1time_astm = &tz1time_tm;
           char display_tmdt[20];
           strftime(display_tmdt, 20, "%b %d", tz1time_astm);
           std::string tmdt(display_tmdt);
@@ -123,8 +123,8 @@ text_sensor:
     filters:
       - lambda: |-
           // Use the format "%a" to get the short day of the week and run filters on it
-          std::time_t tz1time = (id(my_time).now().timestamp);
-          std::tm *tz1time_astm = localtime(&tz1time);
+          std::tm tz1time_tm = id(my_time).now().to_c_tm(); // local time: libc localtime() returns UTC since ESPHome 2026.4
+          std::tm *tz1time_astm = &tz1time_tm;
           char display_tmdt[20];
           strftime(display_tmdt, 20, "%a", tz1time_astm);
           std::string tmdt(display_tmdt);

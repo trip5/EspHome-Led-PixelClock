@@ -26,8 +26,8 @@ text_sensor:
       - lambda: |-
           // Use the format "!%H:%M%p" (!01:25PM) and run filters on it to get 1:25πμ
           if (id(hour12_mode).state == 1) {
-            std::time_t tz1time = (id(my_time).now().timestamp);
-            std::tm *tz1time_astm = localtime(&tz1time);
+            std::tm tz1time_tm = id(my_time).now().to_c_tm(); // local time: libc localtime() returns UTC since ESPHome 2026.4
+            std::tm *tz1time_astm = &tz1time_tm;
             char display_tmdt[20];
             strftime(display_tmdt, 20, "%p%l:%M", tz1time_astm);
             std::string tmdt(display_tmdt);
@@ -51,8 +51,8 @@ text_sensor:
     filters:
       - lambda: |-
           // Use the format "%d %b" (23 May) and run filters on it to get 23 Μάι
-          std::time_t tz1time = (id(my_time).now().timestamp);
-          std::tm *tz1time_astm = localtime(&tz1time);
+          std::tm tz1time_tm = id(my_time).now().to_c_tm(); // local time: libc localtime() returns UTC since ESPHome 2026.4
+          std::tm *tz1time_astm = &tz1time_tm;
           char display_tmdt[20];
           strftime(display_tmdt, 20, "%d %b", tz1time_astm);
           std::string tmdt(display_tmdt);
@@ -81,8 +81,8 @@ text_sensor:
     filters:
       - lambda: |-
           // Use the format "%a" (Fri) and run filters on it to get Παρ
-          std::time_t tz1time = (id(my_time).now().timestamp);
-          std::tm *tz1time_astm = localtime(&tz1time);
+          std::tm tz1time_tm = id(my_time).now().to_c_tm(); // local time: libc localtime() returns UTC since ESPHome 2026.4
+          std::tm *tz1time_astm = &tz1time_tm;
           char display_tmdt[20];
           strftime(display_tmdt, 20, "%a", tz1time_astm);
           std::string tmdt(display_tmdt);

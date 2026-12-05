@@ -4,7 +4,7 @@ substitutions:
   friendly_name: "Led-PixelClock-HA"
   comment: "EHLPClock-HA from Trip5"
   project_name: "Trip5.EspHomeLedPixelClock-HA"
-  project_version: "2026.04.08"
+  project_version: "2026.12.05"
   waiting: " . EHLPClock-HA . ." # shows when waiting for time
 
   # Time zone must be POSIX format: (ie "KST-9" & "PST8PDT,M3.2.0/2:00:00,M11.1.0/2:00:00" & "AST4ADT,M3.2.0,M11.1.0")
@@ -81,6 +81,17 @@ wifi:
     - logger.log: "Wifi connected"
     - light.turn_off: led1
 
+external_components:
+# Use Trip5's POSIX time zone component
+  - source:
+      type: git
+      url: https://github.com/trip5/esphome-posix-tz
+      ref: main
+    refresh: always
+    components: [ posix_tz ]
+
+posix_tz:
+
 font:
   # Get the fonts from https://github.com/trip5/MatrixClockFonts (but you can use others too!)
   # The glyphs must be present or you'll see boxes/blank spaces (no problem unless you edit the Display section below) - don't forget to include a space!
@@ -106,6 +117,11 @@ time:
   - platform: sntp # use SNTP as a time source / do not use Home Assistant!
     id: my_time
     timezone: "${time_zone}"
+    # If set, the NTP server is changed at runtime so this block is the compile-time fallback
+    # On ESP8266 up to 3 are allowed but ESP32 allows only 1 so leaving this unset uses ESPHome defaults (0-2.pool.ntp.org)
+    # pool.ntp.org is arguably the best default since the server itself round-robins to the fastest server
+    servers:
+      - pool.ntp.org
     update_interval: 24h # This seems like the longest safe amount of time - actual configured update happens in interval section (or when changing time zone)
   - platform: ds1307 # even though it's a ds3231
     id: rtc_time
@@ -133,26 +149,20 @@ script:
            - lambda: |-
                 if (id(use_ha_time_zones).state && !id(ha_time_zone).state.empty()) {
                   ESP_LOGI("info", "Set Time Zone (From HA)");
-                  id(my_time)->set_timezone(id(ha_time_zone).state.c_str());
-                  id(rtc_time)->set_timezone(id(ha_time_zone).state.c_str());
+                  posix_tz::set_timezone(id(ha_time_zone).state);
                 } else {
                   ESP_LOGI("info", "Set Time Zone (Internal)");
-                  id(my_time)->set_timezone("${time_zone}");
-                  id(rtc_time)->set_timezone("${time_zone}");
+                  posix_tz::set_timezone("${time_zone}");
                 }
-                //id(my_time)->call_setup(); // might be needed?
           else:
             - lambda: |-
                 if (id(use_ha_time_zones).state && !id(ha_time_zone_alt).state.empty()) {
                   ESP_LOGI("info", "Set Time Zone Alt (From HA)");
-                  id(my_time)->set_timezone(id(ha_time_zone_alt).state.c_str());
-                  id(rtc_time)->set_timezone(id(ha_time_zone_alt).state.c_str());
+                  posix_tz::set_timezone(id(ha_time_zone_alt).state);
                 } else {
                   ESP_LOGI("info", "Set Time Zone Alt (Internal)");
-                  id(my_time)->set_timezone("${time_zone_alt}");
-                  id(rtc_time)->set_timezone("${time_zone_alt}");
+                  posix_tz::set_timezone("${time_zone_alt}");
                 }
-                //id(my_time)->call_setup(); // might be needed?
 
 # Enable Home Assistant API
 api:
@@ -160,10 +170,10 @@ api:
   encryption:
     key: !secret encryption_key
   reboot_timeout: 15min # 15min is default
-  # This next section creates the Home Assistant services to allow messages to be displayed (also used for certain system messages)
+  # This next section creates the Home Assistant actions to allow messages to be displayed (also used for certain system messages)
   custom_services: true
-  services:
-    - service: message
+  actions:
+    - action: message
       variables:
         message: string
         message_alive_time: int
@@ -221,7 +231,9 @@ logger:
 
 ota:
   platform: esphome
-  password: !secret ota_password
+  encryption:
+  # Prefer to use a password?  Uncomment/edit the next line and remove the above line
+  # password: !secret ota_password
   on_begin:
     then:
       - lambda: |-
@@ -281,8 +293,8 @@ text_sensor:
       - lambda: |-
           // Use the format "%p%I:%M" (PM 1:25) and run filters on it to get 오후1:25
           if (id(hour12_mode).state == 1) {
-            std::time_t tz1time = (id(my_time).now().timestamp);
-            std::tm *tz1time_astm = localtime(&tz1time);
+            std::tm tz1time_tm = id(my_time).now().to_c_tm();
+            std::tm *tz1time_astm = &tz1time_tm;
             char display_tmdt[20];
             strftime(display_tmdt, 20, "%p%I:%M", tz1time_astm);
             std::string tmdt(display_tmdt);
@@ -305,8 +317,8 @@ text_sensor:
     filters:
       - lambda: |-
           // Use the format "%b %d" (May 23) and run filters on it to get 05월 23일
-          std::time_t tz1time = (id(my_time).now().timestamp);
-          std::tm *tz1time_astm = localtime(&tz1time);
+          std::tm tz1time_tm = id(my_time).now().to_c_tm();
+          std::tm *tz1time_astm = &tz1time_tm;
           char display_tmdt[20];
           strftime(display_tmdt, 20, "%b %d", tz1time_astm);
           std::string tmdt(display_tmdt);
@@ -335,8 +347,8 @@ text_sensor:
     filters:
       - lambda: |-
           // Use the format "%a" (Fri) and run filters on it to get 금요일
-          std::time_t tz1time = (id(my_time).now().timestamp);
-          std::tm *tz1time_astm = localtime(&tz1time);
+          std::tm tz1time_tm = id(my_time).now().to_c_tm();
+          std::tm *tz1time_astm = &tz1time_tm;
           char display_tmdt[20];
           strftime(display_tmdt, 20, "%a", tz1time_astm);
           std::string tmdt(display_tmdt);
@@ -425,6 +437,31 @@ text_sensor:
             ESP_LOGI("info", "HA Alternate Time Zone Override Set");
         - script.execute: set_timezone
 
+# Editable NTP server: empty restores ESPHome's defaults, invalid names are refused and reset
+text:
+  - platform: template
+    name: "NTP Server (Empty ⁄ unknown = pool.ntp.org)"
+    id: ntp_server
+    optimistic: true
+    min_length: 0
+    max_length: 31 # one hostname; the ESP8266 preference block is nearly full
+    mode: text
+    restore_value: true
+    initial_value: ""
+    on_value:
+      then:
+        - delay: 250ms # need the state to stick before acting on it
+        - lambda: |-
+            // Empty: ESPHome's default servers. A name that is not a hostname or an IPv4 address is
+            // rejected by the helper, so reset the entity to the default when that happens.
+            if (!posix_tz::set_ntp_server(x)) {
+              auto call = id(ntp_server).make_call();
+              call.set_value("");
+              call.perform();
+            }
+    entity_category: config
+    icon: mdi:server-network
+
 sensor:
   - platform: wifi_signal
     name: "WiFi Signal Strength"
@@ -448,6 +485,7 @@ light:
     name: "Status LED"
     output: statusled
     internal: true
+    restore_mode: ALWAYS_OFF # no saved state: blinking while seeking Wi-Fi would write flash every flash_write_interval
 
 preferences:
   flash_write_interval: 15s # 0 does immediate write to memory with no mem buffer (not recommended) (only saves when persistent variables have changed)
@@ -653,8 +691,8 @@ display:
               id(message_clock_time_count) += 1;
               id(message_alive_time_count) += 1;
             }
-            std::time_t tz1time = (id(my_time).now().timestamp);
-            std::tm *tz1time_astm = localtime(&tz1time);
+            std::tm tz1time_tm = id(my_time).now().to_c_tm();
+            std::tm *tz1time_astm = &tz1time_tm;
             char display_tmdt[20];
             // check if the date should be displayed
             if ((id(time_display_count) >= (id(time_display_time).state)) && (id(date_display_mode).state != false)) {
