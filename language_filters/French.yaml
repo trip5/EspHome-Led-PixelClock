@@ -1,15 +1,11 @@
 substitutions:
 
   time_zone: "CET-1CEST,M3.5.0,M10.5.0/3"
-  alt_time_zone: "CET-1CEST,M3.5.0,M10.5.0/3"
+  time_zone_alt: "CET-1CEST,M3.5.0,M10.5.0/3"
 
-font:
-
-  - file: fonts/MatrixChunky8X.bdf
-    id: default_font
-    glyphs: |-
-      0123456789:.Sun MoTesWdhFriatAPJbpylgOcNvDjfémû
-    # Above covers Sun Mon Tues Wed Thu Fri Sat AM PM Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec as well as French months/days
+  default_font_glyphs: "0123456789:.,-/% AMPJanFebrpyulgSOctNovDTsWdhijfémû"
+  # ... covers "AM PM Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Sun Mon Tues Wed Thu Fri Sat jan fév mars avr mai juin juil août sept oct nov déc dim lun mar mer jeu ven sam"
+  message_font_extra_glyphs: "àâäçéèêëîïôöùûüÿœæÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸŒÆ"
 
 text_sensor:
 

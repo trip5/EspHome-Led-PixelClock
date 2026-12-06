@@ -4,7 +4,7 @@ substitutions:
   friendly_name: "Led-PixelClock-HA"
   comment: "EHLPClock-HA from Trip5"
   project_name: "Trip5.EspHomeLedPixelClock-HA"
-  project_version: "2026.12.05"
+  project_version: "2026.12.06"
   waiting: " . EHLPClock-HA . ." # shows when waiting for time
 
   # Time zone must be POSIX format: (ie "KST-9" & "PST8PDT,M3.2.0/2:00:00,M11.1.0/2:00:00" & "AST4ADT,M3.2.0,M11.1.0")
@@ -25,6 +25,24 @@ substitutions:
   date_formatA: "%a" # Mon
   # Special note that ESPHome can't seem to use any locale for time other than English. In the text_sensors section, you can find filters that allow substitutions.
   # Please be sure to add those needed characters to the glyphs as well, or those special characters will not be displayed!
+
+  # Get the fonts from https://github.com/trip5/MatrixClockFonts (but you can use others too!) if you'd rather use them locally
+  default_font_file: "https://github.com/trip5/Matrix-Fonts/raw/refs/heads/main/8-series/MatrixChunky8X.bdf"
+  message_font_file: "https://github.com/trip5/Matrix-Fonts/raw/refs/heads/main/8-series/MatrixLight8X.bdf"
+
+  # The glyphs must be present in the font file or you'll see boxes/blank spaces (no problem unless you edit the Display section below) - don't forget to include a space!
+  # How to get an easy compacted glyphs list? Click here and edit the s = string to your needs: https://www.onlinegdb.com/fork/zh1VszNT1
+  # It's the Java code from here: https://www.geeksforgeeks.org/cpp-program-to-remove-duplicates-from-a-given-string/
+  # ...to here (OnlineGDB's Java handles Unicode a bit better than the C++ compiler): https://www.onlinegdb.com/online_java_compiler
+
+  # Language filters may override default_font_glyphs
+  default_font_glyphs: "0123456789:.,-/% AMPJanFebrpyulgSOctNovDTsWdhi오후전일월화수목금토요"
+  # ... covers "Sun Mon Tues Wed Thu Fri Sat AM PM Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec" and Korean days/month/times
+
+  # Message font glyphs are built from a base set (common to all languages) plus a language supplement.
+  message_font_glyphs: |-
+    ! "#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz°
+  message_font_extra_glyphs: ""
 
   # This is the sensor name from your Home Assistant configuration
   ha_sensor_data: "sensor.led_pixelclock_data"
@@ -93,25 +111,14 @@ external_components:
 posix_tz:
 
 font:
-  # Get the fonts from https://github.com/trip5/MatrixClockFonts (but you can use others too!)
-  # The glyphs must be present or you'll see boxes/blank spaces (no problem unless you edit the Display section below) - don't forget to include a space!
-  # How to get an easy glyphs list? Click here and edit the s = string to your needs: https://www.onlinegdb.com/fork/zh1VszNT1
-  # It's the Java code from here: https://www.geeksforgeeks.org/cpp-program-to-remove-duplicates-from-a-given-string/
-  # ...to here (OnlineGDB's Java handles Unicode a bit better than the C++ compiler): https://www.onlinegdb.com/online_java_compiler
-  - file: fonts/MatrixChunky8X.bdf
+  - file: ${default_font_file}
     id: default_font
     glyphs: |-
-      %0123456789:.Sun MoTesWdhFriatAPJbpylgOcNvD오후전일월화수목금토요
-    # Above covers Sun Mon Tues Wed Thu Fri Sat AM PM Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec as well as Korean Dates
-    # Because this font is ONLY used for time and date display, it should be the easiest to cut down
-    # If your clock is crashing, you can delete this section, go down to the display section, find and change message_font (3 times) to default_font
-    # And use the full glyphs list from message_font just below here
-  - file: fonts/MatrixLight8X.bdf
+      ${default_font_glyphs}
+  - file: ${message_font_file}
     id: message_font
     glyphs: |-
-      ! "#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz°
-    # %0123456789 EHLPClock-A.DatenfOTr
-    # Above should cover the system messages: "EHLPClock-HA . / Date on / Date off / OTA % / Done / Error" if you don't plan on using on using the HA service calls or sensors
+      ${message_font_glyphs}${message_font_extra_glyphs}
 
 time:
   - platform: sntp # use SNTP as a time source / do not use Home Assistant!

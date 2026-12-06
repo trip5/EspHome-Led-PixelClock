@@ -6,8 +6,7 @@ name: Compile check
 #
 # posix_tz is not in this repository: it is a git source in the YAMLs, so what gets compiled is the
 # published component and not a copy that can drift. The matrix fonts are not in this repository
-# either, so they are pulled from trip5/Matrix-Fonts into build/fonts, where the font: entries
-# resolve.
+# either: the font: entries are raw URLs, so ESPHome downloads them itself at compile time.
 #
 # NOTE: this file belongs in .github/workflows/compile-check.yml in the real repository.
 
@@ -39,9 +38,6 @@ permissions:
 concurrency:
   group: compile-check-${{ github.ref }}
   cancel-in-progress: true
-
-env:
-  FONTS_REPO: https://github.com/trip5/Matrix-Fonts
 
 jobs:
   discover:
@@ -93,18 +89,6 @@ jobs:
           fi
           echo "version=$(esphome version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
           esphome version
-
-      - name: Fetch matrix fonts
-        run: |
-          mkdir -p build/fonts
-          if ! git clone --depth 1 "$FONTS_REPO" /tmp/matrix-fonts; then
-            echo "::error ::Could not clone $FONTS_REPO - the font repo must exist and be public."
-            exit 1
-          fi
-          # Copy every .bdf wherever it sits in the font repo, so a folder reshuffle upstream does not
-          # break this workflow.
-          find /tmp/matrix-fonts -name '*.bdf' -exec cp {} build/fonts/ \;
-          ls -la build/fonts/
 
       - name: Prepare build directory (dummy secrets)
         run: |

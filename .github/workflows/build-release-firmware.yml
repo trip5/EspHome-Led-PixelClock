@@ -33,15 +33,6 @@ jobs:
           pip install esphome
           esphome version # record what actually built this, since the version is not pinned
 
-      - name: Download font files
-        run: |
-          echo "📥 Downloading font files from Matrix-Fonts repository..."
-          mkdir -p generated_yamls/fonts
-          curl -L -o generated_yamls/fonts/MatrixChunky8X.bdf "https://github.com/trip5/Matrix-Fonts/raw/refs/heads/main/8-series/MatrixChunky8X.bdf"
-          curl -L -o generated_yamls/fonts/MatrixLight8X.bdf "https://github.com/trip5/Matrix-Fonts/raw/refs/heads/main/8-series/MatrixLight8X.bdf"
-          echo "✅ Downloaded font files to generated_yamls/fonts/:"
-          ls -la generated_yamls/fonts/
-
       - name: Get version tag
         id: get_version
         run: |
@@ -111,9 +102,6 @@ jobs:
       - name: Validate YAML files
         run: |
           echo "🔍 Validating generated YAML files..."
-          echo "📂 Checking downloaded font files:"
-          ls -la generated_yamls/fonts/
-          file generated_yamls/fonts/* || echo "No font files found"
           for yaml_file in generated_yamls/*.yaml; do
             echo "Validating $yaml_file..."
             esphome config "$yaml_file"

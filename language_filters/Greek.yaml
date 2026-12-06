@@ -1,15 +1,11 @@
 substitutions:
 
   time_zone: "EET-2EEST,M3.5.0/3,M10.5.0/4"
-  alt_time_zone: "EET-2EEST,M3.5.0/3,M10.5.0/4"
+  time_zone_alt: "EET-2EEST,M3.5.0/3,M10.5.0/4"
 
-font:
-
-  - file: fonts/MatrixChunky8X.bdf
-    id: default_font
-    glyphs: |-
-      0123456789:.Sun MoTesWdhFriatAPJbpylgOcNvDΙανΦεβΜάρΑπιούλγΣΟκτΝέΔΚυΤίΠμ
-    # Above covers Sun Mon Tues Wed Thu Fri Sat AM PM Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec as well as Greek months/days
+  default_font_glyphs: "0123456789:.,-/% AMPJanFebrpyulgSOctNovDTsWdhiΚυρΔεΤίτΠέμαΣάβπΙνΦΜΑιούλγΟκΝ"
+  # ... covers "AM PM Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Sun Mon Tues Wed Thu Fri Sat Κυρ Δευ Τρί Τετ Πέμ Παρ Σάβ πμ μμ Ιαν Φεβ Μάρ Απρ Μάι Ιούν Ιούλ Αύγ Σεπ Οκτ Νοέ Δεκ"
+  message_font_extra_glyphs: "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩΆΈΉΊΌΎΏΪΫαβγδεζηθικλμνξοπρςστυφχψωάέήίϊϋόύώ"
 
 # Special notes:
 # Greek has not been eyeballed by an actual Greek person - if you can help, thank you!

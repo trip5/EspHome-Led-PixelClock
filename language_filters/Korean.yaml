@@ -1,15 +1,10 @@
 substitutions:
 
   time_zone: "KST-9"
-  alt_time_zone: "KST-9"
+  time_zone_alt: "KST-9"
 
-font:
-
-  - file: fonts/MatrixChunky8X.bdf
-    id: default_font
-    glyphs: |-
-      0123456789:.Sun MoTesWdhFriatAPJbpylgOcNvD오후전일월화수목금토요
-    # Above covers Sun Mon Tues Wed Thu Fri Sat AM PM Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec as well as Korean Dates/Times
+  default_font_glyphs: "0123456789:.,-/% AMPJanFebrpyulgSOctNovDTsWdhi오후전일월화수목금토요"
+  # ... covers "Sun Mon Tues Wed Thu Fri Sat AM PM Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec" and Korean days/month/times
 
 text_sensor:
 

@@ -4,7 +4,7 @@ substitutions:
   friendly_name: "Led-PixelClock"
   comment: "EHLPClock from Trip5"
   project_name: "Trip5.EspHomeLedPixelClock"
-  project_version: "2026.12.05"
+  project_version: "2026.12.06"
   waiting: " . EHLPClock . ." # shows when waiting for time
 
   # Time zone must be POSIX format: (ie "KST-9" & "PST8PDT,M3.2.0/2:00:00,M11.1.0/2:00:00" & "AST4ADT,M3.2.0,M11.1.0")
@@ -13,7 +13,7 @@ substitutions:
   # or even better, use this POSIX Generator (courtesy of TopYuan): https://www.topyuan.top/posix
   time_zone: "AST4ADT,M3.2.0,M11.1.0"
   # Alternate Time Zone here.  Must also be POSIX format - it would be good to keep the time zone matched to any language substitution being used (ie. Korean to match Korea Standard Time)
-  alt_time_zone: "KST-9"
+  time_zone_alt: "KST-9"
     
   # time and date formats: https://esphome.io/components/time/?highlight=strftime#strftime and https://strftime.org/
   # time_format: "%H:%M" (13:25) / "%H:%M:%S" (13:25:59) / "%I:%M%p" (01:25PM) / "%l:%M%p" (1:25PM)
@@ -25,6 +25,24 @@ substitutions:
   date_formatA: "%a" # Mon
   # Special note that ESPHome can't seem to use any locale for time other than English. In the text_sensors section, you can find filters that allow substitutions.
   # Please be sure to add those needed characters to the glyphs as well, or those special characters will not be displayed!
+
+  # Get the fonts from https://github.com/trip5/MatrixClockFonts (but you can use others too!) if you'd rather use them locally
+  default_font_file: "https://github.com/trip5/Matrix-Fonts/raw/refs/heads/main/8-series/MatrixChunky8X.bdf"
+  message_font_file: "https://github.com/trip5/Matrix-Fonts/raw/refs/heads/main/8-series/MatrixLight8X.bdf"
+
+  # The glyphs must be present in the font file or you'll see boxes/blank spaces (no problem unless you edit the Display section below) - don't forget to include a space!
+  # How to get an easy compacted glyphs list? Click here and edit the s = string to your needs: https://www.onlinegdb.com/fork/zh1VszNT1
+  # It's the Java code from here: https://www.geeksforgeeks.org/cpp-program-to-remove-duplicates-from-a-given-string/
+  # ...to here (OnlineGDB's Java handles Unicode a bit better than the C++ compiler): https://www.onlinegdb.com/online_java_compiler
+
+  # Language filters may override default_font_glyphs - below covers "Sun Mon Tues Wed Thu Fri Sat AM PM Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec" and Korean days/month/times
+  default_font_glyphs: "0123456789:.,-/% AMPJanFebrpyulgSOctNovDTsWdhi오후전일월화수목금토요"
+  # ... covers "Sun Mon Tues Wed Thu Fri Sat AM PM Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec" and Korean days/month/times
+
+  # Message font glyphs are built from a base set (common to all languages) plus a language supplement.
+  message_font_glyphs: |-
+    ! "#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz°
+  message_font_extra_glyphs: ""
 
   # Pins for Display
   clk_pin: GPIO14
@@ -92,22 +110,14 @@ wifi:
     - button.press: display_ip
 
 font:
-  # Get the fonts from https://github.com/trip5/MatrixClockFonts (but you can use others too!)
-  # The glyphs must be present or you'll see boxes/blank spaces (no problem unless you edit the Display section below) - don't forget to include a space!
-  # How to get an easy glyphs list? Click here and edit the s = string to your needs: https://www.onlinegdb.com/fork/zh1VszNT1
-  # It's the Java code from here: https://www.geeksforgeeks.org/cpp-program-to-remove-duplicates-from-a-given-string/
-  # ...to here (OnlineGDB's Java handles Unicode a bit better than the C++ compiler): https://www.onlinegdb.com/online_java_compiler
-  - file: fonts/MatrixChunky8X.bdf
+  - file: ${default_font_file}
     id: default_font
     glyphs: |-
-      0123456789:.Sun MoTesWdhFriatAPJbpylgOcNvD오후전일월화수목금토요
-    # Above covers Sun Mon Tues Wed Thu Fri Sat AM PM Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec as well as Korean Dates
-  - file: fonts/MatrixLight8X.bdf
+      ${default_font_glyphs}
+  - file: ${message_font_file}
     id: message_font
     glyphs: |-
-      ! "#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz°
-    # %0123456789 EHLPClock.DatenfWiONI:SpTAr
-    # Above should cover the system messages: "EHLPClock . / Wifi Off / No Wifi / IP: / Date on / Date off / StopSeek / Seek... / OTA % / Done / Error"
+      ${message_font_glyphs}${message_font_extra_glyphs}
 
 external_components:
 # Use Trip5's ehDP (eh Discovery Protocol) ESPHome Component
@@ -900,7 +910,7 @@ text:
     max_length: 35
     mode: text
     restore_value: true
-    initial_value: "${alt_time_zone}"
+    initial_value: "${time_zone_alt}"
     on_value:
       then:
         - delay: 250ms
@@ -980,12 +990,12 @@ button:
     icon: mdi:clock-alert
   - platform: template
     id: reset_alt_timezone_text
-    name: "Alt Time Zone Reset to ${alt_time_zone}"
+    name: "Alt Time Zone Reset to ${time_zone_alt}"
     on_press:
       then:
         - lambda: |-
             auto call = id(alt_timezone).make_call();
-            call.set_value("${alt_time_zone}");
+            call.set_value("${time_zone_alt}");
             call.perform();
     entity_category: config
     icon: mdi:clock-alert

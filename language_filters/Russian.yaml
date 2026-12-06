@@ -1,0 +1,94 @@
+substitutions:
+
+  time_zone: "MSK-3"
+  time_zone_alt: "MSK-3"
+
+  # Language-specific glyphs (the base set comes from the main config)
+  # Only Cyrillic letters that the matrix fonts actually contain are used here.
+  # The fonts do not contain Ё ё Ъ ъ Ы ы Э э.
+  default_font_glyphs: "0123456789:.,-/% AMPJanFebrpyulgSOctNovDTsWdhiДПянвфемарпйиюлгсоктдчб"
+  # ... covers "AM PM Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Sun Mon Tues Wed Thu Fri Sat ДП ПП янв фев мар апр май июн июл авг сен окт ноя дек вс пн вт ср чт пт сб"
+  message_font_extra_glyphs: "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгдежзийклмнопрстуфхцчшщьюя"
+
+text_sensor:
+
+  - platform: template
+    id: time_text
+    name: "Replacement Time Text"
+    entity_category: diagnostic
+    update_interval: never
+    internal: true
+    filters:
+      - lambda: |-
+          // Use the format "%p%I:%M" (PM 01:25) and run filters on it to get ПП 1:25
+          if (id(hour12_mode).state == 1) {
+            std::tm tz1time_tm = id(my_time).now().to_c_tm(); // local time: libc localtime() returns UTC since ESPHome 2026.4
+            std::tm *tz1time_astm = &tz1time_tm;
+            char display_tmdt[20];
+            strftime(display_tmdt, 20, "%p%I:%M", tz1time_astm);
+            std::string tmdt(display_tmdt);
+            return tmdt;
+          } else {
+            return x;
+          }
+      - append: ""
+      - prepend: ""
+      - substitute:
+        - "M0 -> M" # removes leading 0 on Hours
+        - "AM -> ДП"
+        - "PM -> ПП"
+  - platform: template
+    id: date_text
+    name: "Replacement Date Text"
+    entity_category: diagnostic
+    update_interval: never
+    internal: true
+    filters:
+      - lambda: |-
+          // Use the format "%d %b" (23 May) and run filters on it to get 23 мая
+          std::tm tz1time_tm = id(my_time).now().to_c_tm(); // local time: libc localtime() returns UTC since ESPHome 2026.4
+          std::tm *tz1time_astm = &tz1time_tm;
+          char display_tmdt[20];
+          strftime(display_tmdt, 20, "%d %b", tz1time_astm);
+          std::string tmdt(display_tmdt);
+          return tmdt;
+      - append: ""
+      - prepend: ""
+      - substitute:
+        - "Jan -> янв"
+        - "Feb -> фев"
+        - "Mar -> мар"
+        - "Apr -> апр"
+        - "May -> май"
+        - "Jun -> июн"
+        - "Jul -> июл"
+        - "Aug -> авг"
+        - "Sep -> сен"
+        - "Oct -> окт"
+        - "Nov -> ноя"
+        - "Dec -> дек"
+  - platform: template
+    id: dateA_text
+    name: "Replacement Date A Text"
+    entity_category: diagnostic
+    update_interval: never
+    internal: true
+    filters:
+      - lambda: |-
+          // Use the format "%a" (Fri) and run filters on it to get пт
+          std::tm tz1time_tm = id(my_time).now().to_c_tm(); // local time: libc localtime() returns UTC since ESPHome 2026.4
+          std::tm *tz1time_astm = &tz1time_tm;
+          char display_tmdt[20];
+          strftime(display_tmdt, 20, "%a", tz1time_astm);
+          std::string tmdt(display_tmdt);
+          return tmdt;
+      - append: ""
+      - prepend: ""
+      - substitute:
+        - "Sun -> вс"
+        - "Mon -> пн"
+        - "Tue -> вт"
+        - "Wed -> ср"
+        - "Thu -> чт"
+        - "Fri -> пт"
+        - "Sat -> сб"

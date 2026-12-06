@@ -124,7 +124,10 @@ Check the language_filters folder for some examples.  So far there is:
 [`Korean`](language_filters/Korean.yaml) &
 [`French`](language_filters/French.yaml) &
 [`Greek`](language_filters/Greek.yaml) &
-[`Chinese`](language_filters/Chinese.yaml)
+[`Chinese`](language_filters/Chinese.yaml) &
+[`Russian`](language_filters/Russian.yaml)
+
+Each language filter now only overrides substitutions (the time zone and the font glyph supplements); the `font:` definitions live once in the main config.
 
 Hopefully OnlineGDB hosts this [`Glyphs Helper`](https://www.onlinegdb.com/fork/zh1VszNT1) for a long while. See inside the yaml for more.
 
@@ -332,6 +335,7 @@ I've found anything below 8kB available to the heap can cause constant crashes.
 
 | Date       | Release Notes    |
 | ---------- | ---------------- |
+| 2026.12.06 | Minor fixes to code, language filters updated, Russian added |
 | 2026.12.05 | [`posix_tz`](https://github.com/trip5/esphome-posix-tz) component fixes POSIX and NTP changeability - thanks, [aquarat](https://github.com/aquarat) for the nudge! |
 | 2026.04.11 | Non-HA versions: ehDP component updated, Weather component updated (retries) |
 | 2026.04.08 | Non-HA versions: ehDP fixed, both time zones changeable in UI, Auto Replacement = Alt. Time added, Weather Temperature options added, Time Zone Offset completely removed (which affects all files) |
