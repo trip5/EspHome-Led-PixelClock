@@ -1,7 +1,7 @@
 {
   "project": "EspHome-Led-PixelClock",
-  "version": "2026.12.05",
-  "build_date": "2026-12-05 21:22:51 UTC",
+  "version": "2026.12.06",
+  "build_date": "2026-12-06 06:35:16 UTC",
   "variants": [
   {
     "name": "Chinese - Home Assistant",
@@ -49,6 +49,18 @@
     "name": "Korean",
     "manifest": "manifests/Korean-manifest.json",
     "description": "English + Korean firmware"
+  }
+  ,
+  {
+    "name": "Russian - Home Assistant",
+    "manifest": "manifests/Russian-HA-manifest.json",
+    "description": "English + Russian firmware"
+  }
+  ,
+  {
+    "name": "Russian",
+    "manifest": "manifests/Russian-manifest.json",
+    "description": "English + Russian firmware"
   }
   ]
 }
